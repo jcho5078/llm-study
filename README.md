@@ -51,14 +51,14 @@ npm run chroma:stop   # 끄기
 npm run check
 ```
 
-## 1단계 실습
+## 실습
 
-```powershell
-npm run 1-1
-npm run 1-1 -- "물어볼 내용"
-npm run 1-2
-npm run 1-3
-```
+각 단계의 학습 문서를 먼저 읽고 실행하세요.
+
+| 단계 | 학습 문서 | 실행 |
+|---|---|---|
+| 1 | [docs/01-llm-basics.md](docs/01-llm-basics.md) | `npm run 1-1` ~ `npm run 1-3` (`npm run 1-1 -- "질문"`) |
+| 2 | [docs/02-prompting.md](docs/02-prompting.md) | `npm run 2-1` ~ `npm run 2-4` |
 
 다른 모델을 쓰려면 환경변수를 지정합니다.
 
