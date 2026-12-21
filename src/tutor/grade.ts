@@ -1,0 +1,36 @@
+// 과제 채점: npm run grade <번호>
+import { styleText } from "node:util";
+import type { Check } from "./check.js";
+import { findLesson, lessonModuleUrl } from "./lessons.js";
+
+const dir = findLesson(process.argv[2]);
+const { checks } = (await import(lessonModuleUrl(dir, "check.ts"))) as { checks: Check[] };
+
+console.log(styleText("bold", `\n레슨 ${dir} 과제 채점\n`));
+let passed = 0;
+let firstFailure: Check | undefined;
+
+for (const check of checks) {
+  try {
+    await check.run();
+    passed++;
+    console.log(styleText("green", "  ✔ ") + check.name);
+  } catch (e) {
+    const message = (e as Error).message;
+    if (message === "TODO") {
+      console.log(styleText("dim", "  · " + check.name + "  (아직 구현 전)"));
+    } else {
+      console.log(styleText("red", "  ✘ " + check.name));
+      for (const line of message.split("\n")) console.log(styleText("red", "      " + line));
+    }
+    firstFailure ??= check;
+  }
+}
+
+console.log(`\n${passed}/${checks.length} 통과`);
+if (firstFailure) {
+  console.log(styleText("yellow", `\n힌트 (${firstFailure.name}): ${firstFailure.hint}`));
+  process.exitCode = 1;
+} else {
+  console.log(styleText(["green", "bold"], "\n모두 통과했습니다! 교재로 돌아가 Enter를 누르세요."));
+}

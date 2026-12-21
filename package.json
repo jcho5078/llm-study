@@ -7,14 +7,9 @@
     "check": "tsx src/00-check.ts",
     "chroma": "docker compose up -d chroma",
     "typecheck": "tsc --noEmit",
-    "1-1": "tsx src/01-llm-basics/1-raw-fetch.ts",
-    "1-2": "tsx src/01-llm-basics/2-chat.ts",
-    "1-3": "tsx src/01-llm-basics/3-sampling.ts",
     "chroma:stop": "docker compose stop chroma",
-    "2-1": "tsx src/02-prompting/1-prompt-techniques.ts",
-    "2-2": "tsx src/02-prompting/2-json-output.ts",
-    "2-3": "tsx src/02-prompting/3-validate-retry.ts",
-    "2-4": "tsx src/02-prompting/4-injection.ts"
+    "lesson": "tsx src/tutor/run.ts",
+    "grade": "tsx src/tutor/grade.ts"
   },
   "dependencies": {
     "chromadb": "^3.5.0",
