@@ -2,6 +2,7 @@
 import { CHAT_MODEL } from "../../lib/config.js";
 import { chatWithProbs, continueText, showToken, toBars } from "../../lib/llm.js";
 import { ask, bars, box, pause, point, predict, say, type Section } from "../../tutor/ui.js";
+import { checks } from "./check.js";
 import { CORPUS } from "./corpus.js";
 import * as ex from "./exercise.js";
 
@@ -31,7 +32,8 @@ export const sections: Section[] = [
       bars(toBars(fr.steps[0]!.candidates));
       point(`
         1위도 100%가 아닙니다. 모델은 "정답"을 아는 것이 아니라 "이 다음에 흔히 오는 것"의 확률을 계산합니다.
-        "__"나 "______" 같은 후보가 보인다면, 학습 데이터에 빈칸 채우기 문제가 많았다는 흔적입니다.
+        "__"나 "______" 같은 후보도 보일 수 있습니다. 학습한 글 중에 빈칸 채우기 문제처럼
+        이 문장 뒤에 밑줄이 오는 글도 있었을 것이라고 짐작할 수 있습니다. (모델이 무엇을 학습했는지 정확히 알 수는 없습니다.)
       `);
 
       say("한국어로도 해 보겠습니다.");
@@ -109,6 +111,12 @@ export const sections: Section[] = [
         "<|im_start|>user\n대한민국의 수도는 어디야? 한 단어로 답해.<|im_end|>\n" +
         "<|im_start|>assistant\n";
       box("모델이 실제로 받는 글", template);
+      if (!CHAT_MODEL.startsWith("qwen2.5")) {
+        say(`
+          **주의:** 위 템플릿은 qwen2.5 모델의 것입니다. 지금 쓰는 ${CHAT_MODEL}은 템플릿이 다르므로 아래 (A)와 (B)가 다를 수 있습니다.
+          모델의 템플릿은 터미널에서 확인할 수 있습니다:  ollama show ${CHAT_MODEL} --template
+        `);
+      }
       say(`
         모델은 이 글의 **다음 토큰**을 예측할 뿐입니다. "assistant 차례의 글"을 이어 쓰는 것이 곧 "답변"이 됩니다.
         정말 그런지, 두 가지 방법으로 비교해 보겠습니다.
@@ -189,17 +197,19 @@ export const sections: Section[] = [
   {
     title: "내가 만든 모델로 글 만들기",
     run: async () => {
-      let counts: ex.Counts;
-      try {
-        counts = ex.countBigrams(CORPUS);
-        ex.generate(counts, "나", 5);
-      } catch (e) {
-        say(`
-          아직 과제가 완성되지 않았습니다. (${(e as Error).message})
-          exercise.ts를 완성하고 npm run grade 1 을 통과한 뒤, npm run lesson 1 5 로 이 절부터 다시 시작하세요.
-        `);
-        return;
+      // 과제가 채점을 모두 통과했는지 먼저 확인합니다.
+      for (const check of checks) {
+        try {
+          await check.run();
+        } catch {
+          say(`
+            아직 과제가 채점을 통과하지 못했습니다. (실패한 항목: ${check.name})
+            exercise.ts를 고치고 npm run grade 1 을 모두 통과한 뒤, npm run lesson 1 5 로 이 절부터 다시 시작하세요.
+          `);
+          process.exit(0);
+        }
       }
+      const counts = ex.countBigrams(CORPUS);
 
       const kinds = new Set([...CORPUS]).size;
       say(`
@@ -209,6 +219,18 @@ export const sections: Section[] = [
       const probs = [...ex.nextProbs(counts, "공")].sort((a, b) => b[1] - a[1]);
       bars(probs.map(([ch, p]) => ({ label: JSON.stringify(ch), prob: p })));
       point(`corpus.ts에서 "공"이 나오는 곳을 찾아 보세요. 확률이 왜 이렇게 나왔는지 바로 알 수 있습니다.`);
+
+      await ask(
+        `내 코드 설명하기: 위 확률로 sample()을 1000번 부르면 "원"과 "을"은 각각 몇 번쯤 뽑힐까요?
+        그리고 여러분이 구현한 sample()이 왜 그렇게 동작하는지, 0~1 구간을 나누는 그림으로 설명해 보세요.`,
+        `
+          "원"이 약 750번, "을"이 약 250번 뽑힙니다.
+          sample()은 0~1 구간을 확률 크기만큼 나눕니다:  [0 ~ 0.75) → "원",  [0.75 ~ 1) → "을"
+          r = Math.random()은 0~1 사이에 고르게 떨어지므로, 구간이 넓은 글자일수록 r이 그 안에 떨어질 일이 많습니다.
+          그래서 **확률이 큰 글자가 그 확률만큼 자주** 뽑힙니다. 이것을 "확률 분포에서 샘플링한다"고 말합니다.
+          (레슨 3에서는 이 구간의 모양을 바꿔서 결과의 다양성을 조절하는 temperature를 직접 구현합니다.)
+        `,
+      );
 
       await predict('"나"로 시작해서 40글자를 만들면 어떤 글이 나올까요?');
       for (let i = 1; i <= 3; i++) box(`생성 ${i}`, ex.generate(counts, "나", 40));
@@ -243,10 +265,10 @@ export const sections: Section[] = [
           - 모델은 사실을 확인하지 않는다. 학습 데이터에서 그럴듯했던 것을 고를 뿐이다. (→ 환각)
           - 바이그램 모델은 같은 원리를 "글자 쌍 세기"로 구현한 가장 단순한 언어 모델이다.
 
-        **스스로 확인해 보세요** (말로 설명할 수 있으면 통과)
-          [ ] "다음 토큰 예측"과 "자기회귀 생성"이 무엇인지 설명할 수 있다.
-          [ ] 채팅 API가 내부적으로 무엇을 하는지 설명할 수 있다.
-          [ ] 바이그램 모델이 LLM보다 못한 이유를 두 가지 말할 수 있다.
+        **이해도 확인: 퀴즈** (8문제, 80점 이상이면 통과)
+          npm run quiz 1
+        틀린 문제가 있으면 해설을 읽고, 교재의 해당 절을 다시 본 뒤 재도전하세요.
+        진도는 npm run progress 로 확인할 수 있습니다.
 
         **다음 레슨: 토큰화**
           이번 레슨에서 "서울"은 어떤 때는 토큰 하나, 어떤 때는 "서"+"울" 두 토큰이었습니다.

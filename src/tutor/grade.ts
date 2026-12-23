@@ -2,6 +2,7 @@
 import { styleText } from "node:util";
 import type { Check } from "./check.js";
 import { findLesson, lessonModuleUrl } from "./lessons.js";
+import { updateProgress } from "./progress.js";
 
 const dir = findLesson(process.argv[2]);
 const { checks } = (await import(lessonModuleUrl(dir, "check.ts"))) as { checks: Check[] };
@@ -32,5 +33,8 @@ if (firstFailure) {
   console.log(styleText("yellow", `\n힌트 (${firstFailure.name}): ${firstFailure.hint}`));
   process.exitCode = 1;
 } else {
+  updateProgress(dir, (p, today) => {
+    p.exercisePassed ??= today;
+  });
   console.log(styleText(["green", "bold"], "\n모두 통과했습니다! 교재로 돌아가 Enter를 누르세요."));
 }

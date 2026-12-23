@@ -9,6 +9,7 @@
 | `lesson.ts` | 대화형 교재 (`npm run lesson 1`, 이어 하기: `npm run lesson 1 <절 번호>`) |
 | `exercise.ts` | 직접 구현할 과제 |
 | `check.ts` | 채점 (`npm run grade 1`) |
+| `quiz.ts` | 퀴즈 (`npm run quiz 1`, 풀기 전에 열어 보지 마세요) |
 | `corpus.ts` | 과제에서 쓰는 학습 데이터 |
 
 ## 핵심 용어
@@ -50,3 +51,4 @@
 - [ ] 채팅 API가 내부적으로 무엇을 하는지 설명할 수 있다.
 - [ ] 바이그램 모델이 LLM보다 못한 이유를 두 가지 말할 수 있다.
 - [ ] `npm run grade 1` 8/8 통과
+- [ ] `npm run quiz 1` 80점 이상

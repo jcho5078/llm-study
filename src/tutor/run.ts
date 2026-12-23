@@ -1,6 +1,7 @@
 // 대화형 교재 실행: npm run lesson <번호> [시작할 절 번호]
 import { styleText } from "node:util";
 import { findLesson, lessonModuleUrl } from "./lessons.js";
+import { updateProgress } from "./progress.js";
 import { closeInput, heading, pause, setNotesFile, type Section } from "./ui.js";
 
 const [lessonArg, fromArg] = process.argv.slice(2);
@@ -22,4 +23,8 @@ for (let i = from - 1; i < sections.length; i++) {
   await section.run();
   if (i < sections.length - 1) await pause(`Enter: ${i + 2}절 "${sections[i + 1]!.title}"(으)로`);
 }
+updateProgress(dir, (p, today) => {
+  p.lessonDone ??= today;
+});
+console.log(styleText("dim", "\n교재를 마쳤습니다. 진도 확인: npm run progress"));
 closeInput();

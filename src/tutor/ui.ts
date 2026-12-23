@@ -112,7 +112,8 @@ export async function pause(message = "Enter를 누르면 계속합니다") {
   console.log();
 }
 
-async function readAnswer(promptText: string): Promise<string> {
+/** 비어 있지 않은 답 한 줄을 받습니다. */
+export async function readAnswer(promptText: string): Promise<string> {
   for (;;) {
     const answer = (await readLine(styleText("bold", promptText))).trim();
     if (answer) return answer;

@@ -6,9 +6,13 @@ LLM의 원리를 직접 구현하며 배우고, 그 위에서 LLM 활용 프로�
 ## 바로 시작하기
 
 ```powershell
+npm run progress    # 진도와 다음 할 일
 npm run lesson 1    # 대화형 교재
 npm run grade 1     # 과제 채점 (다른 터미널에서)
+npm run quiz 1      # 이해도 확인 퀴즈
 ```
+
+레슨마다 필요한 시간과 준비물(예: 레슨 4의 `bge-m3`, 레슨 10의 Chroma)은 [CURRICULUM.md](CURRICULUM.md)의 표에 있습니다.
 
 ## 처음 설치하기 (새 PC)
 
@@ -16,7 +20,7 @@ npm run grade 1     # 과제 채점 (다른 터미널에서)
 
 - Node.js 18 이상 (프로젝트 안에 Node 22가 따로 설치됩니다)
 - [Ollama](https://ollama.com/download)
-- Docker Desktop (9레슨부터, ChromaDB 실행용)
+- Docker Desktop (10레슨부터, ChromaDB 실행용)
 
 ### 1. 받기와 패키지 설치
 
@@ -42,7 +46,7 @@ ollama pull bge-m3       # 임베딩용 (4레슨부터, 약 1.2GB)
 
 교재는 Ollama의 토큰 확률 출력 기능을 씁니다. Ollama가 오래된 버전이면 최신으로 업데이트하세요.
 
-### 3. ChromaDB 실행 (9레슨부터)
+### 3. ChromaDB 실행 (10레슨부터)
 
 Docker Desktop을 켠 상태에서 실행합니다. 데이터는 `data/chroma`에 저장됩니다.
 
@@ -64,10 +68,10 @@ npm run check
 
 ```
 src/
-  lessons/NN-이름/   레슨 하나 = 교재(lesson.ts) + 과제(exercise.ts) + 채점(check.ts) + 복습 노트(README.md)
+  lessons/NN-이름/   레슨 하나 = 교재(lesson.ts) + 과제(exercise.ts) + 채점(check.ts) + 퀴즈(quiz.ts) + 복습 노트(README.md)
   tutor/             교재 엔진 (실행, 채점, 화면 출력)
   lib/               Ollama 호출 등 공용 코드
-notes/               교재에서 내가 적은 예상과 답 (학습 기록)
+notes/               학습 기록: 교재에서 적은 답, 퀴즈 결과, 진도(progress.json)
 ```
 
 다른 모델을 쓰려면 환경변수를 지정합니다. (교재의 수치와 설명은 `qwen2.5:3b` 기준입니다.)
