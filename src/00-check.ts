@@ -30,7 +30,7 @@ try {
   await chroma.heartbeat();
   report(true, `Chroma 서버 (${CHROMA_HOST}:${CHROMA_PORT})`, "");
 } catch {
-  report(false, `Chroma 서버 (${CHROMA_HOST}:${CHROMA_PORT})`, "Docker Desktop을 켜고 npm run chroma (3단계부터 필요)");
+  report(false, `Chroma 서버 (${CHROMA_HOST}:${CHROMA_PORT})`, "Docker Desktop을 켜고 npm run chroma (레슨 10부터 필요)");
 }
 
 console.log(failed === 0 ? "\n준비 완료!" : `\n해결할 항목: ${failed}개`);

@@ -4,9 +4,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const FILE = "notes/progress.json";
 
 export interface LessonProgress {
-  lessonDone?: string; // 교재를 마지막 절까지 마친 날짜
+  conceptDone?: string; // Claude와 개념 수업을 마지막 절까지 마친 날짜
   exercisePassed?: string; // 과제 채점을 모두 통과한 날짜
-  quizBest?: number; // 퀴즈 최고 점수 (0~100)
+  quizBest?: number; // 퀴즈 최고 점수 (0~100, Claude가 채점)
   quizPassed?: string; // 퀴즈 통과(80점 이상) 날짜
   projectDone?: string; // 종합 프로젝트: Claude 검토 통과 후 완료 처리한 날짜
 }

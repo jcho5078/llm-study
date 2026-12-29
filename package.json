@@ -8,9 +8,8 @@
     "chroma": "docker compose up -d chroma",
     "typecheck": "tsc --noEmit",
     "chroma:stop": "docker compose stop chroma",
-    "lesson": "tsx src/tutor/run.ts",
+    "lab": "tsx src/tutor/lab.ts",
     "grade": "tsx src/tutor/grade.ts",
-    "quiz": "tsx src/tutor/quiz.ts",
     "progress": "tsx src/tutor/progress-cmd.ts"
   },
   "dependencies": {

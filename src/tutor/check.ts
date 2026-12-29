@@ -29,3 +29,27 @@ export function expectClose(what: string, actual: number, expected: number, tole
     throw new Error(`${what}\n  기대: ${expected}\n  실제: ${show(actual)}`);
   }
 }
+
+export function expectAllClose(what: string, actual: number[], expected: number[], tolerance = 1e-6) {
+  const ok = Array.isArray(actual) && actual.length === expected.length && expected.every((e, i) => Math.abs(actual[i]! - e) <= tolerance);
+  if (!ok) throw new Error(`${what}\n  기대: ${show(expected)}\n  실제: ${show(actual)}`);
+}
+
+export function expectTrue(what: string, ok: boolean) {
+  if (!ok) throw new Error(what);
+}
+
+/** 내 과제 코드를 쓰는 실습에서, 채점을 통과했는지 먼저 확인합니다. */
+export async function exercisePassed(lesson: number, checks: Check[]): Promise<boolean> {
+  for (const check of checks) {
+    try {
+      await check.run();
+    } catch {
+      console.log(`이 실습은 내 과제 코드로 동작합니다. 레슨 ${lesson} 과제가 아직 통과하지 못했습니다. (${check.name})`);
+      console.log(`exercise.ts를 고치고 npm run grade ${lesson} 을 통과한 뒤 다시 실행하세요.\n`);
+      process.exitCode = 1;
+      return false;
+    }
+  }
+  return true;
+}

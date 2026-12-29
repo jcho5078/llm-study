@@ -1,10 +1,11 @@
 // 과제 채점: npm run grade <번호>
 import { styleText } from "node:util";
 import type { Check } from "./check.js";
-import { findLesson, lessonModuleUrl } from "./lessons.js";
+import { findLesson, lessonModuleUrl, requireFile } from "./lessons.js";
 import { updateProgress } from "./progress.js";
 
 const dir = findLesson(process.argv[2]);
+requireFile(dir, "check.ts", "이 레슨에는 채점할 과제가 없습니다. 완료 기준은 CURRICULUM.md를 보세요.");
 const { checks } = (await import(lessonModuleUrl(dir, "check.ts"))) as { checks: Check[] };
 
 console.log(styleText("bold", `\n레슨 ${dir} 과제 채점\n`));
@@ -36,5 +37,5 @@ if (firstFailure) {
   updateProgress(dir, (p, today) => {
     p.exercisePassed ??= today;
   });
-  console.log(styleText(["green", "bold"], "\n모두 통과했습니다! 교재로 돌아가 Enter를 누르세요."));
+  console.log(styleText(["green", "bold"], "\n모두 통과했습니다! Claude Code로 돌아가 '과제 통과했어'라고 말하세요."));
 }
