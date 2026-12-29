@@ -18,4 +18,8 @@ export const GOLD: GoldQuestion[] = [
   { question: "E-4021 해결 방법", relevant: ["it.md#오류 E-4021"], mustInclude: ["200MB"] },
   { question: "집에서 회사 시스템에 들어가려면 무엇을 켜야 하나요?", relevant: ["it.md#사내망 접속"], mustInclude: ["바다문"] },
   { question: "컴퓨터는 몇 년마다 새것으로 주나요?", relevant: ["it.md#노트북 교체"], mustInclude: ["4년"] },
+  { question: "P-1720", relevant: ["printer.md#코드 P-1720"], mustInclude: ["손잡이"] },
+  { question: "화면에 1270이라고 나와요", relevant: ["printer.md#코드 P-1270"], mustInclude: ["토너"] },
+  { question: "P2107 어떻게 해결해요?", relevant: ["printer.md#코드 P-2107"], mustInclude: ["스캔"] },
+  { question: "화면에 2170이라고 나와요", relevant: ["printer.md#코드 P-2170"], mustInclude: ["사원증"] },
 ];

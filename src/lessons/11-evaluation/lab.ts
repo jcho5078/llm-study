@@ -18,7 +18,7 @@ async function ready(): Promise<boolean> {
   return true;
 }
 
-/** 조각이 12개뿐이라 Chroma 없이 레슨 4의 search로 전부 비교합니다. */
+/** 조각이 18개뿐이라 Chroma 없이 레슨 4의 search로 전부 비교합니다. */
 async function buildSearchers() {
   const chunks = loadDocs().flatMap(splitSections);
   const vectors = await embed(chunks.map((c) => c.text));
@@ -35,7 +35,7 @@ export const labs: Lab[] = [
   {
     name: "one",
     what: "질문 하나를 세 가지 검색으로 찾아 비교하기 (과제를 마친 뒤)",
-    defaultInput: "E-4012",
+    defaultInput: "P2107 어떻게 해결해요?",
     run: async (question) => {
       if (!(await ready())) return;
       const { methods } = await buildSearchers();
